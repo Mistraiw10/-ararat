@@ -1,4 +1,4 @@
-import { dailyIssue, diplomacy, subjects } from './content.mjs';
+import { diplomacy, jokeCollectionVersion, jokes, subjects } from './content.mjs';
 import { initOpticalAlignment } from './optical.mjs';
 
 function initMenu() {
@@ -32,21 +32,19 @@ function initMenu() {
 function initLearning(dialog) {
   const form = dialog.querySelector('#learning-form');
   const panels = Array.from(dialog.querySelectorAll('[data-step]'));
-  const close = dialog.querySelector('.close');
   function show(step) {
     for (const panel of panels) panel.hidden = panel.dataset.step !== step;
     const active = panels.find(panel => !panel.hidden);
     const heading = active.querySelector('h2');
     heading.id = 'learning-title';
     for (const panel of panels.filter(panel => panel.hidden)) panel.querySelector('h2').removeAttribute('id');
-    if (dialog.open) (step === 'choose' ? form.querySelector(':checked') || close : heading).focus();
+    if (dialog.open) heading.focus();
   }
 
   document.querySelector('[data-learning]').addEventListener('click', () => {
     form.reset();
     show('choose');
     dialog.showModal();
-    close.focus();
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -54,15 +52,17 @@ function initLearning(dialog) {
     dialog.querySelector('.learning-choice').textContent = [subject, lesson, amount + ' ' + unit].join('\n');
     show('review');
   });
-  dialog.querySelector('[data-back]').addEventListener('click', () => show('choose'));
   dialog.querySelector('[data-confirm]').addEventListener('click', () => show('done'));
 }
 
 function initTaram(dialog) {
   const form = dialog.querySelector('form');
   const select = form.querySelector('select');
+  const picker = form.querySelector('.taram-service-picker');
+  const fixedService = form.querySelector('.taram-fixed-service');
   const selected = form.querySelector('.taram-selected');
   const output = form.querySelector('output');
+  const approve = form.querySelector('button[type="submit"]');
   const choose = dialog.querySelector('[data-taram-step="choose"]');
   const done = dialog.querySelector('[data-taram-step="done"]');
   const chooseTitle = choose.querySelector('h2');
@@ -76,19 +76,25 @@ function initTaram(dialog) {
   function updateCost() {
     selected.textContent = select.selectedOptions[0].textContent;
     output.value = select.value === '' ? '—' : diplomacy[Number(select.value)][1];
+    approve.disabled = select.value === '';
   }
   document.querySelectorAll('[data-taram]').forEach(trigger => {
     trigger.addEventListener('click', () => {
       select.value = trigger.dataset.taram;
+      const fixed = select.value !== '';
+      picker.hidden = fixed;
+      select.disabled = fixed;
+      fixedService.hidden = !fixed;
+      fixedService.textContent = fixed ? diplomacy[Number(select.value)][0] : '';
       updateCost();
       show(false);
       dialog.showModal();
-      select.focus();
     });
   });
   select.addEventListener('change', updateCost);
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (approve.disabled) return;
     show(true);
     dialog.scrollTop = 0;
     doneTitle.focus();
@@ -105,22 +111,74 @@ function initFaq() {
 }
 
 function initDaily() {
+  const key = 'marat-daily-issue';
+  const shown = document.querySelector('.daily-issue');
   const issueNumber = document.querySelector('.daily-number');
   const comic = document.querySelector('.daily-joke');
-  function update() {
-    const issue = dailyIssue();
-    issueNumber.textContent = 'Выпуск № ' + issue.number;
-    comic.textContent = issue.joke;
+  const nextButton = document.querySelector('[data-next-issue]');
+  const indices = jokes.map((_, index) => index);
+  let state;
+  let animation;
+  let storageAvailable = true;
+
+  function readProgress() {
+    try {
+      const progress = JSON.parse(localStorage.getItem(key));
+      if (progress?.version === jokeCollectionVersion &&
+        Array.isArray(progress.order) && progress.order.length === jokes.length &&
+        new Set(progress.order).size === jokes.length &&
+        progress.order.every(index => Number.isInteger(index) && index >= 0 && index < jokes.length) &&
+        Number.isInteger(progress.position) && progress.position >= 0 && progress.position < jokes.length) {
+        return progress;
+      }
+    } catch {
+      // Keep the in-page sequence if browser storage is blocked or unreadable.
+    }
   }
-  function schedule() {
-    update();
-    const moscowOffset = 3 * 60 * 60 * 1000;
-    setTimeout(schedule, 86400000 - (Date.now() + moscowOffset) % 86400000);
+
+  function shuffle(order) {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    return order;
   }
-  schedule();
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) update();
-  });
+
+  function advance(animate = false) {
+    if (storageAvailable) state = readProgress() ?? state;
+    if (!state) {
+      state = { version: jokeCollectionVersion, order: [0, ...shuffle(indices.slice(1))], position: 0 };
+    } else if (state.position + 1 < jokes.length) {
+      state.position++;
+    } else {
+      const last = state.order[state.position];
+      const order = shuffle([...indices]);
+      if (order[0] === last) {
+        const swap = 1 + Math.floor(Math.random() * (order.length - 1));
+        [order[0], order[swap]] = [order[swap], order[0]];
+      }
+      state = { version: jokeCollectionVersion, order, position: 0 };
+    }
+    if (storageAvailable) {
+      try {
+        localStorage.setItem(key, JSON.stringify(state));
+      } catch {
+        storageAvailable = false;
+      }
+    }
+    const index = state.order[state.position];
+    const [title, text] = jokes[index];
+    issueNumber.textContent = 'Выпуск № ' + String(index + 1).padStart(3, '0') + ' · ' + title;
+    comic.textContent = text;
+    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      animation?.cancel();
+      animation = shown.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 175 });
+    }
+  }
+
+  advance();
+  nextButton.hidden = false;
+  nextButton.addEventListener('click', () => advance(true));
 }
 
 function initCertificate(dialog) {

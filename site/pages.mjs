@@ -1,4 +1,4 @@
-import { subjects, benefits, facts, timeline, faq, diplomacy } from './content.mjs';
+import { subjects, benefits, facts, timeline, faq, diplomacy, jokes } from './content.mjs';
 
 const name = 'Марат Биккинин';
 const practice = 'Частная образовательная практика';
@@ -9,7 +9,7 @@ const routes = [
 ];
 const arrow = '<span class="arrow" data-optical aria-hidden="true">→</span>';
 const start = (className = '') => `<button class="button ${className}" type="button" data-learning><span data-optical>Начать обучение</span>${arrow}</button>`;
-const picture = (file, alt, className) => '<img class="' + className + '" src="{{base}}assets/' + file + '" alt="' + alt + '">';
+const picture = (file, alt, className, lazy = false) => '<img class="' + className + '" src="{{base}}assets/' + file + '" alt="' + alt + '"' + (lazy ? ' loading="lazy"' : '') + '>';
 const price = ([, , amount, unit], multiline = false) =>
   `<span class="price" data-optical><span>${amount}</span>${multiline ? '<br class="price-break"> ' : ' '}<span>${unit}</span></span>`;
 
@@ -38,7 +38,6 @@ function layout(page, title, body, dialogs = '') {
 <meta name="theme-color" content="${isTaram ? '#44291C' : '#671F29'}">
 <title>${title ? title + ' — ' : ''}${name}</title>
 <link rel="icon" href="{{base}}assets/monogram-burgundy.png">
-<link rel="stylesheet" href="{{base}}assets/fonts/fonts.css">
 <link rel="stylesheet" href="{{base}}site/styles.css?v={{stylesVersion}}">
 <script type="module" src="{{base}}site/main.mjs?v={{mainVersion}}"></script>
 </head>
@@ -55,7 +54,7 @@ const close = '<button class="close" type="button" aria-label="Закрыть" d
 const learning = `<dialog class="modal learning" aria-labelledby="learning-title">
   ${close}
   <section data-step="choose">
-    <h2 id="learning-title">Начать обучение</h2>
+    <h2 id="learning-title" tabindex="-1" autofocus>Начать обучение</h2>
     <form id="learning-form">
       <fieldset><legend>Выберите направление</legend>
         ${subjects.map((subject, index) => `<label class="option"><input type="radio" name="subject" value="${index}" required><span><strong>${subject[0]}</strong><small>${subject[1]}</small></span>${price(subject)}</label>`).join('')}
@@ -67,10 +66,9 @@ const learning = `<dialog class="modal learning" aria-labelledby="learning-title
     <h2 tabindex="-1">Ваш выбор</h2>
     <p class="learning-choice"></p>
     <button class="button" type="button" data-confirm><span data-optical>Подтвердить намерение</span></button>
-    <button class="button button-outline" type="button" data-back><span data-optical>Изменить направление</span></button>
   </section>
   <section class="confirmation" data-step="done" hidden>
-    ${picture('seal-ivory.png', '', 'confirmation-seal')}
+    ${picture('seal-ivory.png', '', 'confirmation-seal', true)}
     <h2 tabindex="-1">Намерение одобрено</h2>
     <p>Ваше стремление к знаниям получило официальное одобрение.</p>
     <p class="confirmation-joke"><span>Вопрос о начале занятий будет рассмотрен после</span> <span>возникновения соответствующего желания у преподавателя.</span></p>
@@ -81,20 +79,23 @@ const learning = `<dialog class="modal learning" aria-labelledby="learning-title
 
 const taramDialog = `<dialog class="modal taram-modal" aria-labelledby="taram-dialog-title">
   ${close}
-  ${picture('taram-lark-seal-web.png', '', 'taram-seal')}
+  ${picture('taram-lark-seal-web.png', '', 'taram-seal', true)}
   <section data-taram-step="choose">
-    <h2 id="taram-dialog-title" tabindex="-1">Дипломатическое поручение</h2>
+    <h2 id="taram-dialog-title" tabindex="-1" autofocus>Дипломатическое поручение</h2>
     <form id="taram-form">
-      <label for="taram-service">Выберите необходимую услугу</label>
-      <div class="taram-select-field">
-        <span class="taram-selected" aria-hidden="true">Выберите услугу</span>
-        <select id="taram-service" name="service" required>
-          <option value="" disabled selected>Выберите услугу</option>
-          ${diplomacy.map(([title], index) => `<option value="${index}">${title}</option>`).join('')}
-        </select>
+      <div class="taram-service-picker">
+        <label for="taram-service">Выберите необходимую услугу</label>
+        <div class="taram-select-field">
+          <span class="taram-selected" aria-hidden="true">Выбрать услугу</span>
+          <select id="taram-service" name="service" required>
+            <option value="" disabled selected>Выбрать услугу</option>
+            ${diplomacy.map(([title], index) => `<option value="${index}">${title}</option>`).join('')}
+          </select>
+        </div>
       </div>
+      <p class="taram-fixed-service" hidden></p>
       <p class="taram-cost"><span>Стоимость поручения</span><output for="taram-service">—</output></p>
-      <button class="button" type="submit"><span data-optical>Подтвердить поручение</span></button>
+      <button class="button" type="submit" disabled><span data-optical>Подтвердить поручение</span></button>
     </form>
   </section>
   <section class="confirmation" data-taram-step="done" hidden>
@@ -127,8 +128,8 @@ const certificateDialog = `<dialog class="modal certificate-modal" aria-labelled
     <h3 tabindex="-1">Ваш сертификат готов</h3>
     <canvas width="1000" height="707" role="img"></canvas>
     <div class="export-buttons">
-      <button class="button button-outline" type="button" data-export="pdf"><span data-optical>Сохранить в PDF</span></button>
       <button class="button button-outline" type="button" data-export="png"><span data-optical>Сохранить как фото</span></button>
+      <button class="button button-outline" type="button" data-export="pdf"><span data-optical>Сохранить в PDF</span></button>
     </div>
   </section>
 </dialog>`;
@@ -148,7 +149,7 @@ export const pages = {
   </section>
   <section class="shell catalog" aria-labelledby="catalog-title">
     <h2 id="catalog-title">Направления обучения</h2>
-    <ol>${subjects.map((subject, index) => `<li><span class="subject-number" data-optical aria-hidden="true">0${index + 1}</span><h3 data-optical>${subject[0]}</h3><span class="subject-format" data-optical>${subject[1]}</span>${price(subject, index === 3)}</li>`).join('')}</ol>
+    <ol>${subjects.map((subject, index) => `<li><span class="subject-number" data-optical aria-hidden="true">0${index + 1}</span><div class="subject-info"><h3 data-optical>${subject[0]}</h3><span class="subject-format" data-optical>${subject[1]}</span></div>${price(subject, index === 3)}</li>`).join('')}</ol>
   </section>
   <section class="shell promise">
     <h2 class="eyebrow">Личная гарантия</h2>
@@ -156,7 +157,7 @@ export const pages = {
     <p>${name}</p>
   </section>
   <section class="shell benefits">
-    <h2>Гарантии и преимущества</h2>
+    <h2 data-optical>Гарантии и преимущества</h2>
     <div class="benefits-grid">
       ${benefits.map(([heading, copy]) => `<article><h3>${heading}</h3><p>${copy}</p></article>`).join('')}
     </div>
@@ -167,9 +168,14 @@ export const pages = {
   </section>
   <section class="shell daily">
     <h2>Марат дня</h2>
-    <p class="eyebrow daily-number"></p>
-    <blockquote class="daily-joke"></blockquote>
-    <p class="daily-note">Новый выпуск каждый день</p>
+    <div class="daily-stage" role="status" aria-atomic="true">
+      <div class="daily-issue">
+        <p class="eyebrow daily-number">Выпуск № 001 · ${jokes[0][0]}</p>
+        <blockquote class="daily-joke">${jokes[0][1]}</blockquote>
+      </div>
+      ${jokes.map(([title, text], index) => `<div class="daily-reserve" aria-hidden="true"><p class="eyebrow daily-number">Выпуск № ${String(index + 1).padStart(3, '0')} · ${title}</p><p class="daily-joke">${text}</p></div>`).join('')}
+    </div>
+    <button class="button button-outline" type="button" data-next-issue hidden><span data-optical>Следующий выпуск</span>${arrow}</button>
   </section>
   <section class="shell faq">
     <h2 data-optical>Часто задаваемые вопросы</h2>

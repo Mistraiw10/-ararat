@@ -8,18 +8,7 @@ if (!/^\/(?:[a-zA-Z0-9._-]+\/)*$/.test(base) || base.split('/').some(part => par
   throw new Error('SITE_BASE должен иметь вид / или /maratbikkinin/.');
 }
 
-const [stylesVersion, mainVersion] = await Promise.all(['styles.css', 'main.mjs'].map(async filename =>
-  createHash('sha256').update(await readFile(join('site', filename))).digest('hex').slice(0, 12)));
-for (const [filename, html] of Object.entries(pages)) {
-  const target = join('dist', filename);
-  await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, html.replaceAll('{{base}}', base)
-    .replace('{{stylesVersion}}', stylesVersion).replace('{{mainVersion}}', mainVersion));
-}
-await mkdir('dist/site', { recursive: true });
-for (const filename of ['main.mjs', 'content.mjs', 'certificate.mjs', 'optical.mjs', 'styles.css']) {
-  await copyFile(join('site', filename), join('dist/site', filename));
-}
+const version = content => createHash('sha256').update(content).digest('hex').slice(0, 12);
 
 const fontsDir = 'dist/assets/fonts';
 await mkdir(join(fontsDir, 'files'), { recursive: true });
@@ -49,7 +38,27 @@ for (const [pkg, sheets, license] of fonts) {
     }
   }
 }
-await writeFile(join(fontsDir, 'fonts.css'), css.join('\n'));
+const fontCss = css.join('\n');
+await writeFile(join(fontsDir, 'fonts.css'), fontCss);
+const styles = fontCss.replaceAll('./files/', '../assets/fonts/files/') + '\n' +
+  await readFile('site/styles.css', 'utf8');
+await mkdir('dist/site', { recursive: true });
+await writeFile('dist/site/styles.css', styles);
+
+let main = await readFile('site/main.mjs', 'utf8');
+for (const filename of ['content.mjs', 'certificate.mjs', 'optical.mjs']) {
+  const source = await readFile(join('site', filename), 'utf8');
+  await writeFile(join('dist/site', filename), source);
+  main = main.replace("'./" + filename + "'", "'./" + filename + '?v=' + version(source) + "'");
+}
+await writeFile('dist/site/main.mjs', main);
+
+for (const [filename, html] of Object.entries(pages)) {
+  const target = join('dist', filename);
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, html.replaceAll('{{base}}', base)
+    .replace('{{stylesVersion}}', version(styles)).replace('{{mainVersion}}', version(main)));
+}
 await writeFile('dist/CNAME', 'maratbikkinin.ru\n');
 await writeFile('dist/.nojekyll', '');
 console.log('Сайт собран в dist (' + base + ')');

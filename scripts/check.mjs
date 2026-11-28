@@ -3,7 +3,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { PNG } from 'pngjs';
 import jsQR from 'jsqr';
-import { dailyIssue, diplomacy, jokes, subjects } from '../site/content.mjs';
+import { diplomacy, jokes, subjects } from '../site/content.mjs';
 
 const origin = process.env.QA_URL || 'http://127.0.0.1:4173/';
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
@@ -52,12 +52,11 @@ async function checkInk(page, path, width) {
     const catalogImage = PNG.sync.read(await page.screenshot());
     const catalogRows = page.locator('.catalog li');
     for (const row of await catalogRows.all()) {
-      const measure = async (selector, color) => inkBounds(catalogImage, await row.locator(selector).boundingBox(), color).center;
-      const subject = await measure('h3', wine);
-      near(subject, await measure('.subject-number', [137, 80, 50]), 'номер и дисциплина');
-      if (width > 740) {
-        near(subject, await measure('.subject-format', graph), 'формат и дисциплина');
-        near(subject, await measure('.price', wine), 'цена и дисциплина');
+      if (width > 300) {
+        const title = inkBounds(catalogImage, await row.locator('h3').boundingBox(), wine);
+        const format = inkBounds(catalogImage, await row.locator('.subject-format').boundingBox(), graph);
+        const price = inkBounds(catalogImage, await row.locator('.price').boundingBox(), wine);
+        near((title.top + format.bottom) / 2, price.center, 'цена и блок дисциплины');
       }
     }
   } else if (path === 'services/') {
@@ -73,10 +72,6 @@ async function checkInk(page, path, width) {
     near(question.top - code.bottom, answer.top - question.bottom, 'зазоры 404');
   }
 }
-
-assert.deepEqual(dailyIssue(new Date('2026-11-27T20:59:59Z')), { number: '001', joke: jokes[0] });
-assert.deepEqual(dailyIssue(new Date('2026-11-27T21:00:00Z')), { number: '002', joke: jokes[1] });
-assert.deepEqual(dailyIssue(new Date('2026-12-04T00:00:00Z')), { number: '008', joke: jokes[0] });
 
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1080 } });
@@ -146,7 +141,8 @@ try {
   assert.equal(await answers.nth(1).getAttribute('open'), '');
   assert.equal(await answers.first().getAttribute('open'), '');
   await page.waitForFunction(() => document.querySelectorAll('.faq summary')[1].getAttribute('aria-expanded') === 'true');
-  assert.ok((await page.locator('.daily-joke').textContent()).length > 20);
+  const pageJoke = await page.locator('.daily-issue .daily-joke').textContent();
+  assert.ok(jokes.some(([, text]) => text === pageJoke));
   assert.ok(await page.evaluate(() => [...document.fonts].some(font => font.family.includes('Noto Serif') && font.status === 'loaded')));
 
   async function learning(index, screenshot) {
@@ -156,9 +152,7 @@ try {
     await dialog.locator('input[name="subject"]').nth(index).check();
     await dialog.getByRole('button', { name: 'Продолжить' }).click();
     assert.ok((await dialog.locator('.learning-choice').textContent()).startsWith(subjects[index][0]));
-    await dialog.getByRole('button', { name: 'Изменить направление' }).click();
-    assert.ok(await dialog.locator('input[name="subject"]').nth(index).isChecked());
-    await dialog.getByRole('button', { name: 'Продолжить' }).click();
+    assert.equal(await dialog.locator('[data-step="review"] button').count(), 1);
     await dialog.getByRole('button', { name: 'Подтвердить намерение' }).click();
     assert.equal(await dialog.locator('.confirmation h2').textContent(), 'Намерение одобрено');
     assert.equal((await dialog.locator('.confirmation-joke').textContent()).trim(), 'Вопрос о начале занятий будет рассмотрен после возникновения соответствующего желания у преподавателя.');
@@ -210,7 +204,7 @@ try {
   await capture('taram-desktop', true);
   await diplomaticTrigger.click();
   assert.equal(await select.inputValue(), '');
-  await approve.click();
+  assert.ok(await approve.isDisabled());
   assert.ok(await taram.locator('[data-taram-step="done"]').isHidden());
   for (const [index, [title, price]] of diplomacy.entries()) {
     await select.selectOption({ label: title });
@@ -223,12 +217,12 @@ try {
   await capture('taram-confirmation-desktop');
   await taram.getByRole('button', { name: 'Удалиться с достоинством' }).click();
   assert.ok(await didFocus(diplomaticTrigger));
-  for (const [index, [, price]] of diplomacy.entries()) {
+  for (const [index, [title, price]] of diplomacy.entries()) {
     const row = rows.nth(index);
     await row.click();
-    assert.equal(await select.inputValue(), String(index));
+    assert.ok(await select.isHidden());
+    assert.equal(await taram.locator('.taram-fixed-service').textContent(), title);
     assert.equal(await cost.textContent(), price);
-    assert.equal(await taram.locator('.taram-select-field').evaluate(field => getComputedStyle(field).outlineStyle), 'none');
     await page.keyboard.press('Escape');
     assert.ok(await didFocus(row));
   }
