@@ -189,6 +189,9 @@ export const pages = {
     <h2 id="taram-invitation-title">${taramName}</h2>
     <a class="button button-outline" href="{{base}}services/"><span data-optical>Другие услуги</span></a>
   </section>
+  <div class="shell about-invitation">
+    <a class="button" href="{{base}}about/"><span data-optical>Подробнее обо мне</span></a>
+  </div>
 </main>`, learning + certificateDialog),
 
   'about/index.html': layout('about/', 'Обо мне', `
