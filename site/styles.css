@@ -127,12 +127,13 @@ h3 { font-size: clamp(1.18rem, 2vw, 1.95rem); }
 .faq-icon > span:last-child, .faq details[open] .faq-icon > span:first-child { display: none; }
 .faq details[open] .faq-icon > span:last-child { display: block; }
 .faq details p { padding: 0 1.4rem 1rem 0; }
-.taram-invitation { max-width: 900px; padding-block: 1.5rem 2.7rem; text-align: center; }
-.taram-invitation-mark { width: 78px; height: 78px; object-fit: cover; border-radius: 50%; margin: 0 auto .7rem; }
-.taram-invitation h2 { font-size: clamp(1.35rem, 2.8vw, 2rem); }
-.taram-invitation .button { margin-top: .9rem; }
-.about-invitation { display: grid; justify-items: center; gap: 1rem; padding-bottom: clamp(1.75rem, 4vw, 2.7rem); }
-.about-invitation::before { content: ""; width: 3.5rem; height: 1px; background: var(--copper); }
+.taram-invitation, .about-invitation { max-width: 900px; padding-block: 1.5rem 2.7rem; text-align: center; }
+.taram-invitation-mark, .about-invitation-mark { margin: 0 auto .7rem; }
+.taram-invitation-mark { width: 78px; height: 78px; object-fit: cover; border-radius: 50%; }
+:is(.taram-invitation, .about-invitation) h2 { font-size: clamp(1.35rem, 2.8vw, 2rem); }
+:is(.taram-invitation, .about-invitation) .button { margin-top: .9rem; }
+.about-invitation { position: relative; }
+.about-invitation::before { content: ""; position: absolute; inset: 0 0 auto; margin-inline: auto; width: 3.5rem; height: 1px; background: var(--copper); }
 .about-invitation-mark { object-fit: contain; }
 @supports (interpolate-size: allow-keywords) {
   .faq details { interpolate-size: allow-keywords; }
@@ -324,7 +325,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .certificate-section .button { width: 100%; }
   .daily { padding-block: 1.7rem; }
   .faq { padding-block: 1.7rem; }
-  .taram-invitation { padding-bottom: 1.85rem; }
+  .taram-invitation, .about-invitation { padding-bottom: 1.85rem; }
 
   .about { padding-block: 1rem 1.5rem; }
   .about-label { margin-bottom: .8rem; padding-bottom: .6rem; }

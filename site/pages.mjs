@@ -186,13 +186,14 @@ export const pages = {
   </section>
   <section class="shell taram-invitation" aria-labelledby="taram-invitation-title">
     ${picture('taram-lark-sunset-web.png', '', 'taram-invitation-mark')}
-    <h2 id="taram-invitation-title">${taramName}</h2>
+    <h2 id="taram-invitation-title" data-optical>${taramName}</h2>
     <a class="button button-outline" href="{{base}}services/"><span data-optical>Другие услуги</span></a>
   </section>
-  <div class="shell about-invitation">
+  <section class="shell about-invitation" aria-labelledby="about-invitation-title">
     <img class="about-invitation-mark" src="{{base}}assets/marat_about_book_approved.webp" alt="" width="82" height="78" loading="lazy">
-    <a class="button" href="{{base}}about/"><span data-optical>Подробнее обо мне</span></a>
-  </div>
+    <h2 id="about-invitation-title" data-optical>Сведения о собственной персоне</h2>
+    <a class="button button-outline" href="{{base}}about/"><span data-optical>Подробнее обо мне</span></a>
+  </section>
 </main>`, learning + certificateDialog),
 
   'about/index.html': layout('about/', 'Обо мне', `
