@@ -133,6 +133,7 @@ h3 { font-size: clamp(1.18rem, 2vw, 1.95rem); }
 .taram-invitation .button { margin-top: .9rem; }
 .about-invitation { display: grid; justify-items: center; gap: 1rem; padding-bottom: clamp(1.75rem, 4vw, 2.7rem); }
 .about-invitation::before { content: ""; width: 3.5rem; height: 1px; background: var(--copper); }
+.about-invitation-mark { object-fit: contain; }
 @supports (interpolate-size: allow-keywords) {
   .faq details { interpolate-size: allow-keywords; }
   .faq details::details-content { block-size: 0; overflow: clip; transition: block-size .2s, content-visibility .2s allow-discrete; }

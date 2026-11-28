@@ -16,6 +16,7 @@ for (const filename of [
   'academic-portrait.jpg', 'monogram-ivory.png', 'monogram-burgundy.png',
   'seal-ivory.png', 'decorative-signature-ivory.png',
   'taram-lark-sunset-web.png', 'taram-lark-seal-web.png',
+  'marat_about_book_approved.webp',
 ]) {
   await cp(join('assets', filename), join('dist/assets', filename));
 }

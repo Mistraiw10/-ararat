@@ -190,6 +190,7 @@ export const pages = {
     <a class="button button-outline" href="{{base}}services/"><span data-optical>Другие услуги</span></a>
   </section>
   <div class="shell about-invitation">
+    <img class="about-invitation-mark" src="{{base}}assets/marat_about_book_approved.webp" alt="" width="82" height="78" loading="lazy">
     <a class="button" href="{{base}}about/"><span data-optical>Подробнее обо мне</span></a>
   </div>
 </main>`, learning + certificateDialog),
