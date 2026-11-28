@@ -42,9 +42,10 @@ async function checkInk(page, path, width) {
     near(divider.y - heading.bottom, motto.top - divider.y - divider.height, 'черта');
     const start = await box('.hero button');
     const label = await box('.hero button [data-optical]');
-    assert.equal(await page.locator('.hero button .arrow').count(), 0);
-    near(label.x + label.width / 2, start.x + start.width / 2, 'горизонтальный центр кнопки обучения');
+    const arrow = await box('.hero button .arrow');
+    near((label.x + arrow.x + arrow.width) / 2, start.x + start.width / 2, 'горизонтальный центр группы кнопки обучения');
     near((await ink('.hero button [data-optical]', wine)).center, start.y + start.height / 2, 'кнопка обучения');
+    near((await ink('.hero button .arrow', wine)).center, start.y + start.height / 2, 'стрелка кнопки обучения');
     const header = await box('.header-inner');
     near((await ink('.brand-name [data-optical]', ivory)).center, header.y + header.height / 2, 'имя в шапке');
     await page.locator('.catalog').scrollIntoViewIfNeeded();
@@ -190,7 +191,7 @@ try {
   await go();
   await page.getByRole('navigation', { name: 'Основная навигация' }).getByRole('link', { name: 'Другие услуги' }).click();
   assert.ok(page.url().endsWith('/services/'));
-  await page.getByRole('link', { name: 'Вернуться к цивилизации' }).click();
+  await page.getByRole('link', { name: 'Основной вид деятельности' }).click();
   assert.equal(page.url(), origin);
   await page.locator('.taram-invitation').getByRole('link', { name: 'Другие услуги' }).click();
   assert.ok(page.url().endsWith('/services/'));

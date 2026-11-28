@@ -6,14 +6,17 @@ function initMenu() {
   if (!toggle) return;
   const nav = document.querySelector('.navigation');
   const background = document.querySelectorAll('main, .site-footer');
-  function setOpen(open) {
+  function setOpen(open, focusLink = false) {
     document.body.classList.toggle('menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
     background.forEach(element => { element.inert = open; });
-    if (open) nav.querySelector('[aria-current], a').focus();
+    if (open && focusLink) nav.querySelector('[aria-current], a').focus();
   }
-  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  toggle.addEventListener('click', event => {
+    const focusLink = event.detail === 0 && !event.pointerType;
+    setOpen(toggle.getAttribute('aria-expanded') !== 'true', focusLink);
+  });
   nav.addEventListener('click', event => {
     if (event.target.closest('a')) setOpen(false);
   });

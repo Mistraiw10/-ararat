@@ -200,7 +200,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .export-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin-top: 1rem; }
 
 .taram-hero, .taram-footer { color: var(--ivory); background: var(--brown); }
-.taram-return { display: inline-flex; min-height: 44px; align-items: center; gap: .55rem; text-underline-offset: .25em; font-size: .95rem; margin-top: .5rem; }
+.taram-return { display: inline-flex; min-height: 44px; align-items: center; gap: .55rem; text-decoration: none; font-size: .95rem; margin-top: .5rem; }
 .taram-sign { width: min(100% - 2 * var(--gutter), 665px); margin-inline: auto; padding-bottom: clamp(2rem, 5vw, 3.75rem); text-align: center; }
 .taram-mark { width: clamp(8.5rem, 20vw, 12rem); height: auto; margin: 0 auto .7rem; }
 .taram-sign .eyebrow { letter-spacing: .2em; line-height: 1.65; }
@@ -269,7 +269,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .menu-toggle[aria-expanded="true"] span { background: transparent; }
   .menu-toggle[aria-expanded="true"] span::before { top: 0; transform: rotate(45deg); }
   .menu-toggle[aria-expanded="true"] span::after { top: 0; transform: rotate(-45deg); }
-  .navigation a { min-height: 62px; border-bottom: 1px solid var(--line); font: 600 1.3rem/1.2 var(--serif); }
+  .navigation a { min-height: 62px; border-bottom: 1px solid var(--line); font: 600 1.3rem/1.2 var(--serif); -webkit-tap-highlight-color: transparent; }
+  .navigation a:focus:not(:focus-visible) { outline: none; }
   .navigation a[aria-current] { text-decoration: underline; text-decoration-color: var(--copper); text-underline-offset: .25em; }
   .navigation a::after { display: none; }
   .site-footer .shell { flex-direction: column; justify-content: center; text-align: center; padding-block: 1rem; }

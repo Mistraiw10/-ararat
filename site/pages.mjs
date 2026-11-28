@@ -8,7 +8,7 @@ const routes = [
   ['services/', 'Другие услуги'],
 ];
 const arrow = '<span class="arrow" data-optical aria-hidden="true">→</span>';
-const start = (className = '', icon = arrow) => `<button class="button ${className}" type="button" data-learning><span data-optical>Начать обучение</span>${icon}</button>`;
+const start = (className = '') => `<button class="button ${className}" type="button" data-learning><span data-optical>Начать обучение</span>${arrow}</button>`;
 const picture = (file, alt, className) => '<img class="' + className + '" src="{{base}}assets/' + file + '" alt="' + alt + '">';
 const price = ([, , amount, unit], multiline = false) =>
   `<span class="price" data-optical><span>${amount}</span>${multiline ? '<br class="price-break"> ' : ' '}<span>${unit}</span></span>`;
@@ -144,7 +144,7 @@ export const pages = {
       <p class="motto" data-optical data-ink-inset="after">Искусство понимать сложное.</p>
     </div>
     <p class="hero-subjects">${subjects.map(([subject]) => subject).join(' · ')}</p>
-    ${start('button-light', '')}
+    ${start('button-light')}
   </section>
   <section class="shell catalog" aria-labelledby="catalog-title">
     <h2 id="catalog-title">Направления обучения</h2>
@@ -204,7 +204,7 @@ export const pages = {
   'services/index.html': layout('services/', taramName, `
 <main>
   <section class="taram-hero">
-    <div class="shell"><a class="taram-return" href="{{base}}"><span class="arrow" data-optical aria-hidden="true">←</span><span data-optical>Вернуться к цивилизации</span></a></div>
+    <div class="shell"><a class="taram-return" href="{{base}}"><span class="arrow" data-optical aria-hidden="true">←</span><span data-optical>Основной вид деятельности</span></a></div>
     <div class="taram-sign">
       ${picture('taram-lark-sunset-web.png', '', 'taram-mark')}
       <p class="eyebrow">Независимое<br>дипломатическое бюро</p>
