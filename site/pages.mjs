@@ -39,8 +39,8 @@ function layout(page, title, body, dialogs = '') {
 <title>${title ? title + ' — ' : ''}${name}</title>
 <link rel="icon" href="{{base}}assets/monogram-burgundy.png">
 <link rel="stylesheet" href="{{base}}assets/fonts/fonts.css">
-<link rel="stylesheet" href="{{base}}site/styles.css">
-<script type="module" src="{{base}}site/main.mjs"></script>
+<link rel="stylesheet" href="{{base}}site/styles.css?v={{stylesVersion}}">
+<script type="module" src="{{base}}site/main.mjs?v={{mainVersion}}"></script>
 </head>
 <body class="${isTaram ? 'is-taram' : page === '' ? 'is-home' : ''}">
 ${isTaram ? '' : header(page)}
@@ -163,7 +163,6 @@ export const pages = {
   </section>
   <section class="shell certificate-section">
     <h2>Сертификат абсолютной уверенности</h2>
-    <canvas class="certificate-preview" width="1000" height="707" role="img" aria-label="Образец сертификата абсолютной уверенности"></canvas>
     <button type="button" class="button" data-certificate><span data-optical>Получить мой сертификат</span></button>
   </section>
   <section class="shell daily">
@@ -173,8 +172,8 @@ export const pages = {
     <p class="daily-note">Новый выпуск каждый день</p>
   </section>
   <section class="shell faq">
-    <h2>Часто задаваемые вопросы</h2>
-    ${faq.map(([question, answer], index) => `<details${index === 0 ? ' open' : ''}><summary><span data-optical>${question}</span><span aria-hidden="true" class="faq-icon"><span data-optical>+</span><span data-optical>−</span></span></summary><p>${answer}</p></details>`).join('')}
+    <h2 data-optical>Часто задаваемые вопросы</h2>
+    ${faq.map(([question, answer]) => `<details><summary><span data-optical>${question}</span><span aria-hidden="true" class="faq-icon"><span data-optical>+</span><span data-optical>−</span></span></summary><p>${answer}</p></details>`).join('')}
   </section>
   <section class="shell taram-invitation" aria-labelledby="taram-invitation-title">
     ${picture('taram-lark-sunset-web.png', '', 'taram-invitation-mark')}

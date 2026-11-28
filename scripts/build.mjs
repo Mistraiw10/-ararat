@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { cp, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { pages } from '../site/pages.mjs';
@@ -7,10 +8,13 @@ if (!/^\/(?:[a-zA-Z0-9._-]+\/)*$/.test(base) || base.split('/').some(part => par
   throw new Error('SITE_BASE должен иметь вид / или /maratbikkinin/.');
 }
 
+const [stylesVersion, mainVersion] = await Promise.all(['styles.css', 'main.mjs'].map(async filename =>
+  createHash('sha256').update(await readFile(join('site', filename))).digest('hex').slice(0, 12)));
 for (const [filename, html] of Object.entries(pages)) {
   const target = join('dist', filename);
   await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, html.replaceAll('{{base}}', base));
+  await writeFile(target, html.replaceAll('{{base}}', base)
+    .replace('{{stylesVersion}}', stylesVersion).replace('{{mainVersion}}', mainVersion));
 }
 await mkdir('dist/site', { recursive: true });
 for (const filename of ['main.mjs', 'content.mjs', 'certificate.mjs', 'optical.mjs', 'styles.css']) {

@@ -103,7 +103,6 @@ try {
   });
   const checkOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   const didFocus = locator => locator.evaluate(element => document.activeElement === element);
-  const preview = page.locator('.certificate-preview');
 
   for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
@@ -129,8 +128,7 @@ try {
 
   await page.setViewportSize({ width: 1440, height: 1080 });
   await go();
-  await preview.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector('.certificate-preview').getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255);
+  assert.equal(await page.locator('.certificate-section canvas').count(), 0);
   await page.evaluate(() => window.scrollTo(0, 0));
   await capture('start-desktop');
   const benefitRows = await page.locator('.benefits-grid article').evaluateAll(items => items.map(item =>
@@ -140,8 +138,9 @@ try {
   }
   await capture('home-desktop', true);
   const answers = page.locator('details');
-  assert.equal(await page.locator('details[open]').count(), 1);
-  assert.equal(await answers.first().locator('summary').getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator('details[open]').count(), 0);
+  assert.equal(await answers.first().locator('summary').getAttribute('aria-expanded'), 'false');
+  await answers.first().locator('summary').click();
   await answers.nth(1).locator('summary').focus();
   await page.keyboard.press('Space');
   assert.equal(await answers.nth(1).getAttribute('open'), '');
@@ -241,8 +240,6 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await go();
   await capture('start-mobile');
-  await preview.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => document.querySelector('.certificate-preview').getContext('2d').getImageData(0, 0, 1, 1).data[3] === 255);
   await page.evaluate(() => window.scrollTo(0, 0));
   await capture('home-mobile', true);
   await page.getByRole('button', { name: 'Открыть меню' }).click();

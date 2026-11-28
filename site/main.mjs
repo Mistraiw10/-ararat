@@ -134,18 +134,6 @@ function initCertificate(dialog) {
   let busy = false;
   const getCertificateTools = () => import('./certificate.mjs');
   const errorText = 'Не удалось подготовить сертификат. Попробуйте ещё раз.';
-  const preview = document.querySelector('.certificate-preview');
-  const observer = new IntersectionObserver(async entries => {
-    if (!entries.some(entry => entry.isIntersecting)) return;
-    observer.disconnect();
-    try {
-      const { drawCertificate } = await getCertificateTools();
-      await drawCertificate(preview, 'Имя получателя');
-    } catch {
-      preview.hidden = true;
-    }
-  }, { rootMargin: '300px' });
-  observer.observe(preview);
 
   document.querySelector('[data-certificate]').addEventListener('click', () => {
     dialog.showModal();
