@@ -114,6 +114,7 @@ function initDaily() {
   const key = 'marat-daily-issue';
   const shown = document.querySelector('.daily-issue');
   const issueNumber = document.querySelector('.daily-number');
+  const issueTitle = document.querySelector('.daily-title');
   const comic = document.querySelector('.daily-joke');
   const nextButton = document.querySelector('[data-next-issue]');
   const indices = jokes.map((_, index) => index);
@@ -168,7 +169,8 @@ function initDaily() {
     }
     const index = state.order[state.position];
     const [title, text] = jokes[index];
-    issueNumber.textContent = 'Выпуск № ' + String(index + 1).padStart(3, '0') + ' · ' + title;
+    issueNumber.textContent = 'Выпуск № ' + String(index + 1).padStart(3, '0');
+    issueTitle.textContent = title;
     comic.textContent = text;
     if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       animation?.cancel();

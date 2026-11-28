@@ -167,13 +167,16 @@ export const pages = {
     <button type="button" class="button" data-certificate><span data-optical>Получить мой сертификат</span></button>
   </section>
   <section class="shell daily">
-    <h2>Марат дня</h2>
+    <p class="eyebrow daily-label">Интеллектуальная рубрика</p>
+    <h2 data-optical>Марат дня</h2>
+    <div class="daily-divider" aria-hidden="true"></div>
     <div class="daily-stage" role="status" aria-atomic="true">
       <div class="daily-issue">
-        <p class="eyebrow daily-number">Выпуск № 001 · ${jokes[0][0]}</p>
+        <p class="eyebrow daily-number">Выпуск № 001</p>
+        <h3 class="daily-title">${jokes[0][0]}</h3>
         <blockquote class="daily-joke">${jokes[0][1]}</blockquote>
       </div>
-      ${jokes.map(([title, text], index) => `<div class="daily-reserve" aria-hidden="true"><p class="eyebrow daily-number">Выпуск № ${String(index + 1).padStart(3, '0')} · ${title}</p><p class="daily-joke">${text}</p></div>`).join('')}
+      ${jokes.map(([title, text], index) => `<div class="daily-reserve" aria-hidden="true"><p class="eyebrow daily-number">Выпуск № ${String(index + 1).padStart(3, '0')}</p><h3 class="daily-title">${title}</h3><p class="daily-joke">${text}</p></div>`).join('')}
     </div>
     <button class="button button-outline" type="button" data-next-issue hidden><span data-optical>Следующий выпуск</span>${arrow}</button>
   </section>

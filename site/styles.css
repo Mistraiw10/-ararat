@@ -104,12 +104,19 @@ h3 { font-size: clamp(1.18rem, 2vw, 1.95rem); }
 .certificate-section { text-align: center; padding-block: 2.6rem; border-bottom: 1px solid var(--line); }
 .certificate-section .button { margin-top: 1.25rem; }
 .daily { max-width: 780px; text-align: center; padding-block: 2.4rem; border-bottom: 1px solid var(--line); }
+.daily-label { margin-bottom: .45rem; color: var(--wine); }
+.daily-divider { width: 3.5rem; height: 1px; margin: .85rem auto 0; background: var(--copper); }
 .daily-stage { display: grid; align-items: start; }
 .daily-stage > * { grid-area: 1 / 1; min-width: 0; }
 .daily-reserve { visibility: hidden; }
-.daily-number { margin-block: 1rem .5rem; color: var(--wine); }
+.daily-number { margin-block: .9rem .45rem; color: var(--wine); }
+.daily-title { margin-bottom: .6rem; }
 .daily-joke { white-space: pre-line; text-wrap: pretty; }
 .daily .button { margin-top: .8rem; }
+.daily .arrow { position: relative; inline-size: .86em; color: transparent; translate: none; }
+.daily .arrow::before, .daily .arrow::after { content: ""; position: absolute; top: 50%; }
+.daily .arrow::before { left: 0; right: 1px; border-top: 1.5px solid var(--wine); transform: translateY(-50%); }
+.daily .arrow::after { right: 1px; width: .32em; height: .32em; border: solid var(--wine); border-width: 1.5px 1.5px 0 0; transform: translateY(-50%) rotate(45deg); }
 .faq { max-width: 900px; padding: 2.4rem 0; }
 .faq h2 { margin-bottom: 1.35rem; }
 .faq details { border-top: 1px solid var(--line); }
@@ -295,10 +302,10 @@ body:has(dialog[open]) { overflow: hidden; }
   .hero .motto { font-size: clamp(1.07rem, 5.05vw, 1.7rem); }
   .hero-subjects { font-size: clamp(.72rem, 3vw, 1rem); margin-block: .35rem .7rem; }
   .hero .button { min-width: min(100%, 262px); min-height: 46px; }
-  :is(.hero, .daily) .arrow { position: relative; inline-size: .86em; color: transparent; translate: none; }
-  :is(.hero, .daily) .arrow::before, :is(.hero, .daily) .arrow::after { content: ""; position: absolute; top: 50%; }
-  :is(.hero, .daily) .arrow::before { left: 0; right: 1px; border-top: 1.5px solid var(--wine); transform: translateY(-50%); }
-  :is(.hero, .daily) .arrow::after { right: 1px; width: .32em; height: .32em; border: solid var(--wine); border-width: 1.5px 1.5px 0 0; transform: translateY(-50%) rotate(45deg); }
+  .hero .arrow { position: relative; inline-size: .86em; color: transparent; translate: none; }
+  .hero .arrow::before, .hero .arrow::after { content: ""; position: absolute; top: 50%; }
+  .hero .arrow::before { left: 0; right: 1px; border-top: 1.5px solid var(--wine); transform: translateY(-50%); }
+  .hero .arrow::after { right: 1px; width: .32em; height: .32em; border: solid var(--wine); border-width: 1.5px 1.5px 0 0; transform: translateY(-50%) rotate(45deg); }
   .catalog { padding-block: 1.1rem .6rem; }
   .catalog h2 { margin-bottom: .75rem; }
   .catalog li { grid-template-columns: 1.45rem minmax(0, 1fr) minmax(0, 40%); gap: .2rem .55rem; min-height: 0; padding-block: .72rem; }
